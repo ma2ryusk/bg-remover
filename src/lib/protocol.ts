@@ -1,4 +1,5 @@
-import type { Stroke } from './strokes'
+import type { Edit } from './edits'
+import type { Point } from './region'
 
 export interface Request {
   id: string
@@ -38,7 +39,16 @@ export type Response =
 export interface EditRequest {
   file: File
   mask: Blob
-  strokes: Stroke[]
+  edits: Edit[]
 }
 
 export type EditResponse = { ok: true; output: Output } | { ok: false; message: string }
+
+export type SelectRequest = { type: 'open'; file: File } | { type: 'pick'; points: Point[] }
+
+export type SelectResponse =
+  | { type: 'download'; ratio: number }
+  | { type: 'analyze' }
+  | { type: 'ready' }
+  | { type: 'picked'; choices: ImageBitmap[]; best: number }
+  | { type: 'error'; message: string }

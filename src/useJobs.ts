@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { ErrorKind, Output, Variant } from './lib/protocol'
-import { applyStrokes, RemoveError, removeBackground, type Progress } from './lib/remover'
-import type { Stroke } from './lib/strokes'
+import { applyEdits, RemoveError, removeBackground, type Progress } from './lib/remover'
+import type { Edit } from './lib/edits'
 
 export interface View {
   png: Blob
@@ -15,7 +15,7 @@ export interface Result {
   full: View
   trimmed: View
   mask: Blob
-  strokes: Stroke[]
+  edits: Edit[]
   empty: boolean
   downscaled: boolean
 }
@@ -38,7 +38,7 @@ function toView(variant: Variant): View {
   }
 }
 
-function toResult(output: Output, strokes: Stroke[] = []): Result {
+function toResult(output: Output, edits: Edit[] = []): Result {
   const full = toView(output.full)
   // 余白がないときは同じ画像なので、URLも共有する
   const same =
@@ -47,7 +47,7 @@ function toResult(output: Output, strokes: Stroke[] = []): Result {
     full,
     trimmed: same ? full : toView(output.trimmed),
     mask: output.mask,
-    strokes,
+    edits,
     empty: output.empty,
     downscaled: output.downscaled,
   }
@@ -136,14 +136,14 @@ export function useJobs() {
   )
 
   const edit = useCallback(
-    async (id: string, strokes: Stroke[]) => {
+    async (id: string, edits: Edit[]) => {
       const find = () => latest.current.find((j) => j.id === id)
       const job = find()
       if (job?.status !== 'done') return
-      const output = await applyStrokes(job.file, job.result.mask, strokes)
+      const output = await applyEdits(job.file, job.result.mask, edits)
       const old = find()
       if (!old) return
-      patch(id, { status: 'done', result: toResult(output, strokes) })
+      patch(id, { status: 'done', result: toResult(output, edits) })
       releaseUrls(old)
     },
     [patch],

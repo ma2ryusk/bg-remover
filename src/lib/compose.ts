@@ -1,6 +1,6 @@
 import { fitSize, opaqueBounds, unionRect, type Rect } from './image'
 import type { Output, Variant } from './protocol'
-import { drawStroke, type Stroke } from './strokes'
+import { drawEdit, type Edit } from './edits'
 
 const PREVIEW_SIDE = 960
 const STRIP_ROWS = 512
@@ -55,17 +55,17 @@ async function createVariant(original: ImageBitmap, cutout: OffscreenCanvas, rec
 export async function compose(
   original: ImageBitmap,
   mask: CanvasImageSource,
-  strokes: Stroke[] = [],
+  edits: Edit[] = [],
 ): Promise<Omit<Output, 'mask'>> {
   const { width, height } = fitSize(original.width, original.height)
   const { canvas, ctx } = canvasOf(width, height)
   ctx.drawImage(original, 0, 0, width, height)
   ctx.globalCompositeOperation = 'destination-in'
-  if (strokes.length) {
+  if (edits.length) {
     const size = fitSize(width, height, EDIT_MASK_SIDE)
     const edited = canvasOf(size.width, size.height)
     edited.ctx.drawImage(mask, 0, 0, size.width, size.height)
-    for (const stroke of strokes) drawStroke(edited.ctx, stroke)
+    for (const edit of edits) drawEdit(edited.ctx, edit)
     ctx.drawImage(edited.canvas, 0, 0, width, height)
     release(edited.canvas)
   } else {

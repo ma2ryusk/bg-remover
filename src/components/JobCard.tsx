@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { outputName, saveBlob } from '../lib/files'
 import type { ErrorKind } from '../lib/protocol'
 import type { Progress } from '../lib/remover'
-import type { Stroke } from '../lib/strokes'
+import type { Edit } from '../lib/edits'
 import type { Job } from '../useJobs'
 import { Editor } from './Editor'
 import { ProgressBar } from './ProgressBar'
@@ -14,7 +14,7 @@ interface Props {
   backdrop: Backdrop
   color: string
   onRetry: (id: string) => void
-  onEdit: (id: string, strokes: Stroke[]) => Promise<void>
+  onEdit: (id: string, edits: Edit[]) => Promise<void>
   onRemove: (id: string) => void
 }
 
@@ -168,8 +168,8 @@ export function JobCard({ job, trim, backdrop, color, onRetry, onEdit, onRemove 
               <Editor
                 file={job.file}
                 mask={job.result.mask}
-                initial={job.result.strokes}
-                onApply={(strokes) => onEdit(job.id, strokes)}
+                initial={job.result.edits}
+                onApply={(edits) => onEdit(job.id, edits)}
                 onClose={() => setEditing(false)}
               />
             )}

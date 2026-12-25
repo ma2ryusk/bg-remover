@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isSupported, outputName } from './files'
 import { fitSize, opaqueBounds, unionRect } from './image'
+import { logitsToPixels, SAM_MASK_SIDE, samplePoints, samSize } from './region'
 import { clampView, MAX_ZOOM, zoomView } from './view'
 
 function pixels(width: number, height: number, opaque: [number, number, number][]) {
@@ -83,5 +84,30 @@ describe('編集画面の表示位置', () => {
     const at = { x: 10, y: 10 }
     const view = zoomView({ x: 0, y: 0, zoom: MAX_ZOOM }, 4, at)
     expect(view).toEqual({ x: 0, y: 0, zoom: MAX_ZOOM })
+  })
+})
+
+describe('自動選択', () => {
+  it('長辺を1024に合わせる', () => {
+    expect(samSize(3000, 1500)).toEqual({ width: 1024, height: 512 })
+    expect(samSize(100, 200)).toEqual({ width: 512, height: 1024 })
+  })
+  it('出力を拡大し、範囲の内側を不透明、外側を透明にする', () => {
+    const logits = new Float32Array(SAM_MASK_SIDE ** 2).fill(-8)
+    for (let y = 0; y < 64; y++) logits.fill(8, y * SAM_MASK_SIDE, y * SAM_MASK_SIDE + 64)
+    const { pixels, area } = logitsToPixels(logits, 1024, 512)
+    const alpha = (x: number, y: number) => pixels[(y * 1024 + x) * 4 + 3]
+    expect(alpha(100, 100)).toBe(255)
+    expect(alpha(400, 100)).toBe(0)
+    expect(alpha(100, 400)).toBe(0)
+    // 補間で角がわずかに丸まる
+    expect(Math.abs(area - 256 * 256)).toBeLessThan(10)
+  })
+  it('線の両端を含めて点を間引く', () => {
+    const line = Array.from({ length: 50 }, (_, x) => ({ x, y: 0 }))
+    const picked = samplePoints(line, 6)
+    expect(picked).toHaveLength(6)
+    expect([picked[0].x, picked[5].x]).toEqual([0, 49])
+    expect(samplePoints(line.slice(0, 1), 6)).toHaveLength(1)
   })
 })

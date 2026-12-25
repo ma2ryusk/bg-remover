@@ -26,3 +26,4 @@ Vercel ではフレームワークに Vite を選びます。
 
 背景透過に使う `@imgly/background-removal` が AGPL-3.0 のため、このアプリも AGPL-3.0 で扱います。
 全文は [LICENSE.md](LICENSE.md) にあります。利用者がソースコードを入手できるよう、画面の下部にこのリポジトリへのリンクを置いています。
+「自動で選ぶ」に使う物体認識モデル [SlimSAM](https://huggingface.co/Xenova/slimsam-77-uniform) は Apache-2.0 です。
