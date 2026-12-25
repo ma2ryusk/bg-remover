@@ -7,7 +7,7 @@ import { isSupported, outputName, saveBlob } from './lib/files'
 import { useJobs } from './useJobs'
 
 export default function App() {
-  const { jobs, add, retry, remove, clear } = useJobs()
+  const { jobs, add, retry, edit, remove, clear } = useJobs()
   const [backdrop, setBackdrop] = useState<Backdrop>('checker')
   const [color, setColor] = useState('#7DB8E8')
   const [trim, setTrim] = useState(false)
@@ -96,6 +96,7 @@ export default function App() {
                     backdrop={backdrop}
                     color={color}
                     onRetry={retry}
+                    onEdit={edit}
                     onRemove={remove}
                   />
                 ))}

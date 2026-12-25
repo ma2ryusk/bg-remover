@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isSupported, outputName } from './files'
 import { fitSize, opaqueBounds, unionRect } from './image'
+import { clampView, MAX_ZOOM, zoomView } from './view'
 
 function pixels(width: number, height: number, opaque: [number, number, number][]) {
   const data = new Uint8ClampedArray(width * height * 4)
@@ -61,5 +62,26 @@ describe('isSupported', () => {
     expect(isSupported(new File([], 'a.webp', { type: 'image/webp' }))).toBe(true)
     expect(isSupported(new File([], 'a.JPG'))).toBe(true)
     expect(isSupported(new File([], 'a.gif', { type: 'image/gif' }))).toBe(false)
+  })
+})
+
+describe('編集画面の表示位置', () => {
+  const image = { width: 300, height: 200 }
+  const stage = { width: 300, height: 400 }
+  it('収まる軸は中央、はみ出す軸は端で止まる', () => {
+    expect(clampView({ x: 50, y: 0, zoom: 1 }, image, stage)).toEqual({ x: 0, y: 100, zoom: 1 })
+    expect(clampView({ x: -999, y: 0, zoom: 2 }, image, stage)).toEqual({ x: -300, y: 0, zoom: 2 })
+  })
+  it('拡大しても指の下の点は動かない', () => {
+    const before = { x: -40, y: -10, zoom: 2 }
+    const at = { x: 120, y: 80 }
+    const after = zoomView(before, 1.5, at)
+    expect((at.x - after.x) / after.zoom).toBeCloseTo((at.x - before.x) / before.zoom)
+    expect((at.y - after.y) / after.zoom).toBeCloseTo((at.y - before.y) / before.zoom)
+  })
+  it('拡大率の上限を超えない', () => {
+    const at = { x: 10, y: 10 }
+    const view = zoomView({ x: 0, y: 0, zoom: MAX_ZOOM }, 4, at)
+    expect(view).toEqual({ x: 0, y: 0, zoom: MAX_ZOOM })
   })
 })

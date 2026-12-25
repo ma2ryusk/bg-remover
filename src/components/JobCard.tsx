@@ -2,7 +2,9 @@ import { useState, type CSSProperties } from 'react'
 import { outputName, saveBlob } from '../lib/files'
 import type { ErrorKind } from '../lib/protocol'
 import type { Progress } from '../lib/remover'
+import type { Stroke } from '../lib/strokes'
 import type { Job } from '../useJobs'
+import { Editor } from './Editor'
 import { ProgressBar } from './ProgressBar'
 import type { Backdrop } from './Settings'
 
@@ -12,6 +14,7 @@ interface Props {
   backdrop: Backdrop
   color: string
   onRetry: (id: string) => void
+  onEdit: (id: string, strokes: Stroke[]) => Promise<void>
   onRemove: (id: string) => void
 }
 
@@ -35,8 +38,9 @@ function JobProgress({ progress }: { progress: Progress }) {
   return <ProgressBar label="AIを準備しています" />
 }
 
-export function JobCard({ job, trim, backdrop, color, onRetry, onRemove }: Props) {
+export function JobCard({ job, trim, backdrop, color, onRetry, onEdit, onRemove }: Props) {
   const [comparing, setComparing] = useState(false)
+  const [editing, setEditing] = useState(false)
   const status = STATUS[job.status]
   const view = job.status === 'done' ? (trim ? job.result.trimmed : job.result.full) : null
   // 開けない画像は、表示も再試行もできない
@@ -124,13 +128,20 @@ export function JobCard({ job, trim, backdrop, color, onRetry, onRemove }: Props
         {job.status === 'done' && view && (
           <>
             {job.result.empty && (
-              <p role="alert">被写体が見つかりませんでした。人や物がはっきり写った写真で試してください。</p>
+              <p role="alert">残る部分がありません。「残す・消すところを選ぶ」で、残したいところを塗ってください。</p>
             )}
             <p className="text-sm text-navy-soft tabular-nums">
               {view.width} × {view.height} px
               {job.result.downscaled && '（大きな画像のため縮小しました）'}
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                className="min-h-12 rounded-lg border-2 border-navy px-4 font-bold active:bg-mist"
+                onClick={() => setEditing(true)}
+              >
+                残す・消すところを選ぶ
+              </button>
               <button
                 type="button"
                 className="hold-target min-h-12 touch-manipulation rounded-lg border-2 border-navy px-4 font-bold active:bg-mist"
@@ -147,12 +158,21 @@ export function JobCard({ job, trim, backdrop, color, onRetry, onRemove }: Props
               </button>
               <button
                 type="button"
-                className="min-h-12 rounded-lg bg-accent px-4 text-[1.1875rem] font-bold text-white hover:bg-accent-deep"
+                className="min-h-12 rounded-lg bg-accent px-4 text-[1.1875rem] font-bold text-white hover:bg-accent-deep sm:col-span-2"
                 onClick={() => saveBlob(view.png, outputName(job.file.name))}
               >
                 PNGを保存
               </button>
             </div>
+            {editing && (
+              <Editor
+                file={job.file}
+                mask={job.result.mask}
+                initial={job.result.strokes}
+                onApply={(strokes) => onEdit(job.id, strokes)}
+                onClose={() => setEditing(false)}
+              />
+            )}
           </>
         )}
       </div>
