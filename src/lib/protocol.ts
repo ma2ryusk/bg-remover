@@ -1,0 +1,32 @@
+export interface Request {
+  id: string
+  file: File
+}
+
+export interface Variant {
+  /** 保存用の透過PNG */
+  png: Blob
+  width: number
+  height: number
+  /** 画面表示用の縮小画像 */
+  cutout: Blob
+  original: Blob
+}
+
+export interface Output {
+  full: Variant
+  /** 余白を切り落とした版。余白がなければ full と同じ */
+  trimmed: Variant
+  /** 被写体が見つからず、全面が透明になった */
+  empty: boolean
+  /** 上限を超えたため縮小した */
+  downscaled: boolean
+}
+
+export type ErrorKind = 'decode' | 'model' | 'process'
+
+export type Response =
+  | { type: 'download'; id: string; ratio: number }
+  | { type: 'compute'; id: string }
+  | { type: 'done'; id: string; output: Output }
+  | { type: 'error'; id: string; kind: ErrorKind; message: string }

@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #0f2342;
+  --color-navy-soft: #4a5b76;
+  --color-line: #c9d3e0;
+  --color-mist: #eef2f7;
+  --color-accent: #ea580c;
+  --color-accent-deep: #c2410c;
+  --font-sans: 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-mist);
+    color: var(--color-navy);
+    line-height: 1.7;
+  }
+  button:not(:disabled),
+  label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible,
+  label:has(input:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility checker {
+  background: repeating-conic-gradient(#d5dde8 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+}
+
+/* 紺一色の面が斜めに切り取られ、透過の市松模様が現れる */
+@utility cut-corner {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* 長押しでブラウザのメニューや文字選択が出ないようにする */
+@utility hold-target {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@utility bar-busy {
+  width: 35%;
+  animation: busy 1.4s ease-in-out infinite;
+}
+
+@keyframes busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(286%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-busy {
+    width: 100%;
+    animation: busy-fade 2.4s ease-in-out infinite;
+  }
+  @keyframes busy-fade {
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
