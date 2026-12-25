@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isSupported, outputName } from './files'
 import { fitSize, opaqueBounds, unionRect } from './image'
+import { cleanAlpha, focusRect, keepsSubject } from './refine'
 import { logitsToPixels, SAM_MASK_SIDE, samplePoints, samSize } from './region'
 import { clampView, MAX_ZOOM, zoomView } from './view'
 
@@ -109,5 +110,31 @@ describe('自動選択', () => {
     expect(picked).toHaveLength(6)
     expect([picked[0].x, picked[5].x]).toEqual([0, 49])
     expect(samplePoints(line.slice(0, 1), 6)).toHaveLength(1)
+  })
+})
+
+describe('切り抜きの仕上げ', () => {
+  it('薄いムラを消し、濃いところは不透明にして、被写体の画素数を返す', () => {
+    const data = pixels(5, 1, [[0, 0, 80], [1, 0, 153], [2, 0, 220], [3, 0, 255]])
+    expect(cleanAlpha(data)).toBe(3)
+    expect([3, 11, 15, 19].map((i) => data[i])).toEqual([0, 255, 255, 0])
+    expect(data[7]).toBeGreaterThan(100)
+    expect(data[7]).toBeLessThan(160)
+  })
+  it('被写体の周りに余白を付け、画像の外には出ない', () => {
+    const rect = focusRect({ x: 0, y: 256, width: 256, height: 512 }, 1024, 2048, 1024)!
+    expect(rect.x).toBe(0)
+    expect(rect.y).toBeCloseTo(256 - 512 * 0.08)
+    expect(rect.width).toBeCloseTo(512 + 512 * 0.08)
+    expect(rect.height).toBeCloseTo(512 + 2 * 512 * 0.08)
+  })
+  it('被写体がない、または画面いっぱいなら2回目を省く', () => {
+    expect(focusRect(null, 1024, 800, 600)).toBeNull()
+    expect(focusRect({ x: 20, y: 20, width: 980, height: 980 }, 1024, 800, 600)).toBeNull()
+  })
+  it('被写体を見失った2回目は使わない', () => {
+    const rect = { x: 0, y: 0, width: 50, height: 50 }
+    expect(keepsSubject(1000, 4000, rect, 100, 100)).toBe(true)
+    expect(keepsSubject(1000, 1000, rect, 100, 100)).toBe(false)
   })
 })
