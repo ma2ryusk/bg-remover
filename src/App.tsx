@@ -107,12 +107,11 @@ export default function App() {
 
         <footer className="text-sm text-navy-soft">
           <a
-            href="https://github.com/ma2ryusk/bg-remover"
+            href="./license.html"
             target="_blank"
-            rel="noreferrer"
             className="inline-block py-2 underline underline-offset-4"
           >
-            ソースコード（AGPL-3.0）
+            ライセンス
           </a>
         </footer>
       </div>
